@@ -1,10 +1,16 @@
 package com.thiago.usuario.business;
 
 import com.thiago.usuario.business.converter.UsuarioConverter;
+import com.thiago.usuario.business.dto.EnderecoDTO;
+import com.thiago.usuario.business.dto.TelefoneDTO;
 import com.thiago.usuario.business.dto.UsuarioDTO;
+import com.thiago.usuario.infraestructure.entidy.Endereco;
+import com.thiago.usuario.infraestructure.entidy.Telefone;
 import com.thiago.usuario.infraestructure.entidy.Usuario;
 import com.thiago.usuario.infraestructure.exceptions.ConflictException;
 import com.thiago.usuario.infraestructure.exceptions.ResourceNotFoundException;
+import com.thiago.usuario.infraestructure.repository.EnderecoRepository;
+import com.thiago.usuario.infraestructure.repository.TelefoneRepository;
 import com.thiago.usuario.infraestructure.repository.UsuarioRepository;
 import com.thiago.usuario.infraestructure.security.JwtUtil;
 import io.jsonwebtoken.Jwt;
@@ -19,6 +25,8 @@ public class UsuarioService {
     private final UsuarioConverter usuarioConverter;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final EnderecoRepository enderecoRepository;
+    private final TelefoneRepository telefoneRepository;
 
     public UsuarioDTO salvaUsuario(UsuarioDTO usuarioDTO){
         emailExiste(usuarioDTO.getEmail());
@@ -43,9 +51,15 @@ public class UsuarioService {
         return usuarioRepository.existsByEmail(email);
     }
 
-    public Usuario buscarUsuarioPorEmail(String email){
-        return usuarioRepository.findByEmail(email).orElseThrow(
-                () -> new ResourceNotFoundException("Email não encontrado" + email));
+    public UsuarioDTO buscarUsuarioPorEmail(String email){
+        try {
+            return usuarioConverter.paraUsuarioDTO(usuarioRepository.findByEmail(email).orElseThrow(
+                    () -> new ResourceNotFoundException("Email não encontrado" + email)));
+
+        }catch (ResourceNotFoundException e){
+            throw new ResourceNotFoundException("Email não encontrado" + email);
+        }
+
     }
 
     public void deletaUsuarioPorEmail(String email){
@@ -66,6 +80,27 @@ public class UsuarioService {
 
         return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuario));
 
+    }
+
+    public EnderecoDTO atualizaEndereco(Long idEndereco, EnderecoDTO enderecoDTO){
+
+        Endereco entidy = enderecoRepository.findById(idEndereco).orElseThrow(() ->
+                new ResourceNotFoundException("Endereco não localizado" + idEndereco));
+
+        Endereco endereco = usuarioConverter.updateEndereco(enderecoDTO, entidy);
+
+        return usuarioConverter.paraEnderecoDTO(enderecoRepository.save(endereco));
+
+    }
+
+    public TelefoneDTO atualizaTelefone(Long idTelefone, TelefoneDTO telefoneDTO){
+
+        Telefone entidy = telefoneRepository.findById(idTelefone).orElseThrow(() ->
+                new ResourceNotFoundException("Telefone não localizado" + idTelefone));
+
+        Telefone telefone = usuarioConverter.updateTelefone(telefoneDTO,entidy);
+
+        return usuarioConverter.paraTelefoneDTO(telefoneRepository.save(telefone));
     }
 
 }
