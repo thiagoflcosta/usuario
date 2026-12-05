@@ -45,7 +45,7 @@ public class UsuarioConverter {
                 .estado(enderecoDTO.getEstado())
                 .build();
     }
-   public List<Telefone> paraListaTelefone(List<TelefoneDTO> telefoneDTOS){
+   public List<Telefone> paraListaTelefone(List<TelefoneDTO> telefoneDTOS   ){
         return telefoneDTOS.stream().map(this::paraTelefone).toList();
    }
 
@@ -130,6 +130,27 @@ public class UsuarioConverter {
                 .id(telefone.getId())
                 .ddd(telefoneDTO.getDdd() != null ? telefoneDTO.getDdd() : telefone.getDdd())
                 .numero(telefoneDTO.getNumero() != null ? telefoneDTO.getNumero() : telefone.getNumero())
+                .build();
+    }
+
+    public Endereco paraEndereco(EnderecoDTO enderecoDTO, Long idUsuario){
+        return Endereco.builder()
+                .rua(enderecoDTO.getRua())
+                .cidade(enderecoDTO.getCidade())
+                .complemento(enderecoDTO.getComplemento())
+                .cep(enderecoDTO.getCep())
+                .estado(enderecoDTO.getEstado())
+                .numero(enderecoDTO.getNumero())
+                .usuario_id(idUsuario)
+                .build();
+
+    }
+
+    public Telefone paraTelefone(TelefoneDTO telefoneDTO, Long idUsuario){
+        return Telefone.builder()
+                .ddd(telefoneDTO.getDdd())
+                .numero(telefoneDTO.getNumero())
+                .usuario_id(idUsuario)
                 .build();
     }
 
